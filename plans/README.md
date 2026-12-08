@@ -6,10 +6,10 @@
 
 ## Прогресс
 
-- **Текущий этап:** 1. Dockerfile бэкенда. Готов к началу.
+- **Текущий этап:** 1. Dockerfile бэкенда. The single-stage Junior variant is implemented.
 - **Завершённые этапы:** пока нет.
-- **Следующий шаг:** в новой сессии разобрать вариант Dockerfile бэкенда для Джуна.
-- **Решения и проверки:** пока не зафиксированы.
+- **Следующий шаг:** review the dependency cache in the current Dockerfile and compare it with a multi-stage TypeScript build.
+- **Решения и проверки:** `todo-api:junior` built with `pnpm install --frozen-lockfile`. The container started with `pnpm dev`, and `POST /api/tasks` with an empty JSON object returned HTTP 400 with `title is required` before querying PostgreSQL.
 
 ## Этапы
 
