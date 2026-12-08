@@ -23,5 +23,5 @@ curriculum here — do not invent lessons, exercises, or project structure.
 ## Course progress
 
 For Docker Compose practice sessions, read [the roadmap](plans/README.md) first.
-Use its [progress section](plans/README.md#прогресс) to resume the current stage
+Use its [progress section](plans/README.md#progress) to resume the current stage
 and update it at the end of each session.

@@ -1,60 +1,60 @@
-# Дорожная карта по Docker Compose
+# Docker Compose roadmap
 
-Цель — одной командой поднять Todo-приложение из трёх контейнеров (`web`,
-`api`, `db`) и проследить путь запроса от браузера до PostgreSQL и обратно.
-Точка отсчёта — [ручной запуск приложения](01-baseline.md).
+The goal is to start the Todo app in three containers (`web`, `api`, and `db`)
+with one command and trace a request from the browser to PostgreSQL and back.
+The starting point is [running the app manually](01-baseline.md).
 
-## Прогресс
+## Progress
 
-- **Текущий этап:** 1. Dockerfile бэкенда. The single-stage Junior variant is implemented.
-- **Завершённые этапы:** пока нет.
-- **Следующий шаг:** review the dependency cache in the current Dockerfile and compare it with a multi-stage TypeScript build.
-- **Решения и проверки:** `todo-api:junior` built with `pnpm install --frozen-lockfile`. The container started with `pnpm dev`, and `POST /api/tasks` with an empty JSON object returned HTTP 400 with `title is required` before querying PostgreSQL.
+- **Current stage** — 1. Backend Dockerfile. The single-stage Junior variant is implemented.
+- **Completed stages** — None yet.
+- **Next step** — Review the dependency cache in the current Dockerfile and compare it with a multi-stage TypeScript build.
+- **Decisions and checks** — Built the `todo-api:junior` image with `pnpm install --frozen-lockfile`. The container started with `pnpm dev`, and `POST /api/tasks` with an empty JSON object returned HTTP 400 with `title is required` before querying PostgreSQL.
 
-## Этапы
+## Stages
 
-### 1. Dockerfile бэкенда
+### 1. Backend Dockerfile
 
-- **Джун:** один образ с Node.js, установка зависимостей и запуск API через существующий скрипт.
-- **Миддл:** воспроизводимая установка по lockfile и порядок копирования файлов, при котором изменение кода сохраняет кэш зависимостей.
-- **Синьор:** отдельная стадия сборки TypeScript и запуск готового JavaScript с рабочими зависимостями от непривилегированного пользователя.
-- [ ] Сравнить варианты, выбрать один и собрать образ API.
+- **Junior** — Use a single Node.js image, install dependencies, and start the API with the existing script.
+- **Mid-level** — Install dependencies reproducibly from the lockfile and order the copy steps so source changes can reuse the cached dependency layer.
+- **Senior** — Compile TypeScript in a separate build stage, then run the compiled JavaScript with production dependencies as a non-root user.
+- [ ] Compare the variants, choose one, and build the API image.
 
-### 2. Dockerfile фронтенда
+### 2. Frontend Dockerfile
 
-- **Джун:** Node.js и запуск Vite в контейнере.
-- **Миддл:** сборка React отдельно, раздача готовых файлов через Nginx и проксирование `/api`.
-- **Синьор:** непривилегированный веб-сервер и отдельные правила кэширования для HTML и файлов с хешем в имени.
-- [ ] Сравнить варианты, выбрать один и открыть страницу из контейнера.
+- **Junior** — Run Vite in a Node.js container.
+- **Mid-level** — Build React in a separate stage, then use Nginx to serve the build output and proxy `/api` requests to the backend.
+- **Senior** — Run the web server as a non-root user and apply separate caching rules to HTML and files with hashes in their names.
+- [ ] Compare the variants, choose one, and open the page served by the container.
 
-### 3. Dockerfile и инициализация PostgreSQL
+### 3. PostgreSQL Dockerfile and initialization
 
-- **Джун:** минимальный Dockerfile на основе официального образа PostgreSQL 17. Подключаем готовые SQL-файлы при запуске контейнера.
-- **Миддл:** добавляем схему и начальные данные в образ и задаём порядок их применения при первом запуске пустой базы.
-- **Синьор:** фиксируем точную версию базового образа и отдельно разбираем, как обновлять схему существующей базы, сохраняя данные.
-- [ ] Сравнить варианты и проверить, что выбранный подход создаёт таблицу `tasks` и загружает начальные задачи в пустую базу.
+- **Junior** — Use a minimal Dockerfile based on the official PostgreSQL 17 image. Mount the existing SQL files when starting the container.
+- **Mid-level** — Include the schema and seed data in the image and define the order in which they run when initializing an empty database.
+- **Senior** — Pin the exact version of the base image and review how to update the schema of an existing database while preserving its data.
+- [ ] Compare the variants and verify that the chosen approach creates the `tasks` table and loads the initial tasks into an empty database.
 
-### 4. Конфигурация Docker Compose
+### 4. Docker Compose configuration
 
-- **Джун:** три сервиса и один опубликованный порт фронтенда. Сервисы находят друг друга по именам внутри сети Compose.
-- **Миддл:** добавляем проверку готовности PostgreSQL и именованный том для данных.
-- **Синьор:** управляем параметрами окружения и ограничиваем сетевой доступ, чтобы к базе обращался только API.
-- [ ] Сравнить варианты, выбрать один и проверить описание трёх сервисов через `docker compose config`.
+- **Junior** — Define three services and publish one frontend port. Services reach each other by name on the Compose network.
+- **Mid-level** — Add a PostgreSQL readiness check and a named volume for the data.
+- **Senior** — Manage environment variables and restrict network access so only the API can connect to the database.
+- [ ] Compare the variants, choose one, and verify the configuration for all three services with `docker compose config`.
 
-### 5. Сквозная проверка
+### 5. End-to-end verification
 
-- [ ] Запустить проект через `docker compose up --build -d` и увидеть три работающих контейнера в `docker compose ps`.
-- [ ] Добавить задачу в браузере, обновить страницу и убедиться, что задача сохранилась. Проследить путь запроса через фронтенд, API и базу. При сбое посмотреть журналы через `docker compose logs`.
+- [ ] Start the project with `docker compose up --build -d` and confirm that `docker compose ps` shows three running containers.
+- [ ] Add a task in the browser, reload the page, and verify that the task is still there. Trace the request through the frontend, API, and database. If something fails, inspect the logs with `docker compose logs`.
 
-## Как вести сессии
+## How to run practice sessions
 
-Одна новая сессия на этап. Для каждой настройки сначала показываем рабочий вариант
-Джуна и разбираем его по строкам. Затем смотрим вариант Миддла и объясняем,
-какую практическую проблему он решает. В конце разбираем вариант Синьора и
-обсуждаем, когда его сложность оправдана. После сравнения вместе выбираем
-вариант, который попадёт в проект.
+Start a new session for each stage. For each configuration, begin with a working
+Junior variant and walk through it line by line. Then review the Mid-level
+variant and explain the practical problem it solves. Finally, review the Senior
+variant and discuss when the extra complexity is worth it. After comparing the
+variants, choose together which one to use in the project.
 
-В начале сессии читаем раздел «Прогресс». В конце обновляем в нём текущий этап,
-выбранный вариант, результаты проверок и конкретный следующий шаг. Если этап
-завершён, ставим отметку и записываем дату. Если остановились посередине,
-записываем, на каком варианте или проверке продолжить.
+Read the Progress section at the start of each session. At the end,
+update it with the current stage, chosen variant, check results, and the
+specific next step. When a stage is complete, check it off and record the date.
+If you stop partway through, record which variant or check to resume with.
