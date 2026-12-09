@@ -19,9 +19,3 @@ curriculum here — do not invent lessons, exercises, or project structure.
 - Do not create extra files, docs, or folders unless the user asks.
 - Before destructive commands (`docker system prune`, `docker rm -f`,
   volume removal), confirm with the user.
-
-## Course progress
-
-For Docker Compose practice sessions, read [the roadmap](plans/README.md) first.
-Use its [progress section](plans/README.md#progress) to resume the current stage
-and update it at the end of each session.
