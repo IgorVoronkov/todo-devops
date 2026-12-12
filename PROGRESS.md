@@ -41,15 +41,20 @@ GitHub Actions on every change, and publish production images to GHCR.
 - Two modules: A (CI) then B (CD), one session per plan step.
 - ESLint + Prettier; minimal Vitest tests; no database in CI.
 - Public GitHub repository; images in GHCR.
+- TypeScript 7 stays the `tsc` compiler; `typescript` is aliased to
+  `@typescript/typescript6` so tooling can use the 6.0 compiler API.
 
 **Plan (one session per step):**
 
-- [ ] **Step 1: Lint and format.** Add ESLint flat config + `typescript-eslint`
+- [x] **Step 1: Lint and format.** Add ESLint flat config + `typescript-eslint`
   and Prettier to both packages; scripts `lint`, `format`, `format:check`; make
   existing code pass.
-  - Check first: `typescript-eslint` 8.75 declares TypeScript support `<6.1`,
-    while the project uses TypeScript 7.0.2. Verify that lint works; if not,
-    choose a workaround (peer allowlist or another linter).
+  - Check done: `typescript-eslint` 8.75 refuses TypeScript 7.0 because the
+    native port has no compiler API. Working setup: `typescript` aliased to
+    `@typescript/typescript6@^6.0.2` for tooling, `@typescript/native` aliased
+    to `typescript@^7.0.2` for `tsc`. pnpm warns that `@typescript/native` is
+    below 7.1; harmless.
+  - Shared `.prettierrc.json` at the repo root, `.prettierignore` per package.
 - [ ] **Step 2: Minimal tests.** Refactor `api` into `app.ts` (exports the app)
   and `index.ts` (starts it); add `GET /api/health`. API tests with Vitest +
   supertest, no DB: health returns 200, empty task title returns 400, invalid id

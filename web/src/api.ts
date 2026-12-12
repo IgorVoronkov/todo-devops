@@ -15,7 +15,9 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   })
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: string } | null
+    const body = (await response.json().catch(() => null)) as {
+      error?: string
+    } | null
     throw new Error(body?.error ?? `Request failed with ${response.status}`)
   }
 
@@ -36,7 +38,10 @@ export function createTask(title: string) {
   })
 }
 
-export function updateTask(id: number, patch: { title?: string; done?: boolean }) {
+export function updateTask(
+  id: number,
+  patch: { title?: string; done?: boolean },
+) {
   return request<Task>(`/api/tasks/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),

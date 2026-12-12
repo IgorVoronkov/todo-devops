@@ -1,11 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import {
-  createTask,
-  deleteTask,
-  listTasks,
-  updateTask,
-  type Task,
-} from './api'
+import { createTask, deleteTask, listTasks, updateTask, type Task } from './api'
 import './styles.css'
 
 function errorMessage(error: unknown) {
@@ -45,7 +39,9 @@ export default function App() {
   async function handleToggle(task: Task) {
     try {
       const updated = await updateTask(task.id, { done: !task.done })
-      setTasks((current) => current.map((item) => (item.id === task.id ? updated : item)))
+      setTasks((current) =>
+        current.map((item) => (item.id === task.id ? updated : item)),
+      )
       setError('')
     } catch (problem) {
       setError(errorMessage(problem))
@@ -70,7 +66,9 @@ export default function App() {
 
     try {
       const updated = await updateTask(task.id, { title: value })
-      setTasks((current) => current.map((item) => (item.id === task.id ? updated : item)))
+      setTasks((current) =>
+        current.map((item) => (item.id === task.id ? updated : item)),
+      )
       setEditingId(null)
       setError('')
     } catch (problem) {
@@ -118,7 +116,9 @@ export default function App() {
                 type="checkbox"
                 checked={task.done}
                 onChange={() => handleToggle(task)}
-                aria-label={task.done ? 'Вернуть в работу' : 'Отметить выполненной'}
+                aria-label={
+                  task.done ? 'Вернуть в работу' : 'Отметить выполненной'
+                }
               />
 
               {editingId === task.id ? (
@@ -139,7 +139,11 @@ export default function App() {
                   <button type="button" onClick={() => void saveEdit(task)}>
                     Сохранить
                   </button>
-                  <button type="button" className="ghost" onClick={() => setEditingId(null)}>
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => setEditingId(null)}
+                  >
                     Отмена
                   </button>
                 </>
@@ -148,7 +152,11 @@ export default function App() {
                   <span className="title" onDoubleClick={() => startEdit(task)}>
                     {task.title}
                   </span>
-                  <button type="button" className="ghost" onClick={() => startEdit(task)}>
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => startEdit(task)}
+                  >
                     Изменить
                   </button>
                   <button

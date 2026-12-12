@@ -5,7 +5,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': loadEnv(mode, '.', 'API_').API_PROXY_TARGET ?? 'http://localhost:3001',
+      '/api':
+        loadEnv(mode, '.', 'API_').API_PROXY_TARGET ?? 'http://localhost:3001',
     },
   },
 }))
