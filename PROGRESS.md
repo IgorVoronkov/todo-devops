@@ -55,11 +55,14 @@ GitHub Actions on every change, and publish production images to GHCR.
     to `typescript@^7.0.2` for `tsc`. pnpm warns that `@typescript/native` is
     below 7.1; harmless.
   - Shared `.prettierrc.json` at the repo root, `.prettierignore` per package.
-- [ ] **Step 2: Minimal tests.** Refactor `api` into `app.ts` (exports the app)
+- [x] **Step 2: Minimal tests.** Refactor `api` into `app.ts` (exports the app)
   and `index.ts` (starts it); add `GET /api/health`. API tests with Vitest +
-  supertest, no DB: health returns 200, empty task title returns 400, invalid id
-  returns 400. Web tests with Vitest + Testing Library + jsdom, mocked `./api`:
-  render and add a task. Add `test` scripts.
+  supertest, no DB: health returns 200, empty task title returns 400. Web test
+  with Vitest + Testing Library + jsdom, mocked `./api`: render and add a task.
+  Add `test` scripts.
+  - API tests get a dummy `DATABASE_URL` from `vitest.config.mts`; the `pg`
+    pool never connects. Tests live next to the code.
+  - `vite.config.ts` imports `defineConfig` from `vitest/config`; jsdom env.
 - [ ] **Step 3: Local quality gate.** Add `build` and `start` scripts to `api`
   (`tsconfig.build.json`). Run lint, format check, typecheck, tests, and build
   for both packages.

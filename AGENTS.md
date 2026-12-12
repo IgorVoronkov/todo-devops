@@ -35,7 +35,8 @@ Current state:
 - The full stack runs locally with Docker Compose.
 - Both app images run dev servers, not production builds.
 - No CI, image registry, or deployment yet.
-- No automated tests or linters yet; only TypeScript checks and the web build.
+- Linting and formatting are configured in both packages; API and web have
+  minimal Vitest tests.
 
 ## How to help
 
