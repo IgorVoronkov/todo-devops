@@ -1,0 +1,7 @@
+packages:
+  - api
+  - web
+
+# Allow esbuild's install script (used by tsx and Vite).
+allowBuilds:
+  esbuild: true

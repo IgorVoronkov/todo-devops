@@ -63,9 +63,16 @@ GitHub Actions on every change, and publish production images to GHCR.
   - API tests get a dummy `DATABASE_URL` from `vitest.config.mts`; the `pg`
     pool never connects. Tests live next to the code.
   - `vite.config.ts` imports `defineConfig` from `vitest/config`; jsdom env.
-- [ ] **Step 3: Local quality gate.** Add `build` and `start` scripts to `api`
+- [x] **Step 3: Local quality gate.** Add `build` and `start` scripts to `api`
   (`tsconfig.build.json`). Run lint, format check, typecheck, tests, and build
   for both packages.
+  - `api/tsconfig.build.json` emits `dist/` without `*.test.ts`; `node
+    dist/index.js` serves `/api/health`. `web` builds to `web/dist`.
+  - Root pnpm workspace (`package.json`, `pnpm-workspace.yaml`, one lockfile):
+    `pnpm check` runs all five checks for both packages.
+  - Docker builds use the repo root as context and install a filtered package
+    (`--filter api` / `--filter web`) from the shared lockfile; verified with
+    `docker compose up -d --build` and the app through `:5173`.
 - [ ] **Step 4: GitHub and first CI.** Create a public GitHub repository and
   push. Workflow on `pull_request` and `push` to `main`: pnpm cache, install,
   lint, format check, typecheck, tests, build. Require green checks for merges.

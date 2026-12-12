@@ -28,6 +28,8 @@ explain unfamiliar DevOps concepts briefly when needed.
 - `db` — PostgreSQL 17. `db/schema.sql` and `db/seed.sql` run only on first init.
 - `compose.yaml` — runs all three services locally.
   Request path: browser → web → api → db.
+- Root pnpm workspace (`package.json`, `pnpm-workspace.yaml`, one lockfile);
+  `pnpm check` runs the local quality gate.
 - `PROGRESS.md` — learning log: completed modules, current plan, summaries.
 
 Current state:

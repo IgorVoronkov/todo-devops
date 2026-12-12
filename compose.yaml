@@ -15,14 +15,18 @@ services:
       timeout: 3s
       retries: 30
   api:
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     environment:
       DATABASE_URL: postgresql://todo:todo@db:5432/todo
     depends_on:
       db:
         condition: service_healthy
   web:
-    build: ./web
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     environment:
       API_PROXY_TARGET: http://api:3001
     ports:
