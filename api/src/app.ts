@@ -1,8 +1,6 @@
 import express, { type ErrorRequestHandler } from 'express'
 import { pool } from './db'
 
-const unusedTimeout = 3000
-
 export const app = express()
 
 app.use(express.json())
