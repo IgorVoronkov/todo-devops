@@ -73,9 +73,17 @@ GitHub Actions on every change, and publish production images to GHCR.
   - Docker builds use the repo root as context and install a filtered package
     (`--filter api` / `--filter web`) from the shared lockfile; verified with
     `docker compose up -d --build` and the app through `:5173`.
-- [ ] **Step 4: GitHub and first CI.** Create a public GitHub repository and
+- [x] **Step 4: GitHub and first CI.** Create a public GitHub repository and
   push. Workflow on `pull_request` and `push` to `main`: pnpm cache, install,
   lint, format check, typecheck, tests, build. Require green checks for merges.
+  - Public repo: https://github.com/IgorVoronkov/todo-devops.
+  - `.github/workflows/ci.yml`: `checkout@v7`, `pnpm/action-setup@v6` (pnpm
+    12.21.0 with store cache), `setup-node@v7` (Node 24), `pnpm install
+    --frozen-lockfile`, `pnpm check`. Job `check`, about 20 s.
+  - `main` is protected: a pull request is required, the `check` status is
+    required, and the rules apply to admins too.
+  - Demo: an unused variable in a PR turned `check` red and blocked the merge;
+    after the fix it went green and the PR was squashed.
 - [ ] **Step 5: Production images.** Multi-stage Dockerfiles: `web` → nginx
   (static files + `/api` proxy to `api:3001`), `api` → compiled `dist` with
   production dependencies. Verify the full local path.
